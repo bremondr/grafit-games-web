@@ -20,6 +20,8 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); text-align: center;
       background: var(--bg);
     }
+    .brand { position: fixed; top: 20px; left: 20px; z-index: 2; display: block; width: 72px; }
+    .brand img { display: block; width: 100%; height: auto; margin: 0; filter: invert(1); }
     .art { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
     main { position: relative; z-index: 1; max-width: 36rem; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
     img { width: 96px; height: auto; margin-bottom: 8px; }
@@ -43,6 +45,7 @@
   </style>
 </head>
 <body>
+  <a class="brand" href="/" aria-label="Grafit.games"><img src="../../assets/logos/grafit_bw.png" alt="Grafit logo" /></a>
   <!-- Decorative background in the style of the Grafické večery poster: ribbon, letter tiles, puzzle pieces. -->
   <svg class="art" viewBox="0 0 2000 1130" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <defs>
@@ -94,7 +97,7 @@
   <main>
     <img src="../../assets/Robot.png" alt="malý robot" />
     <h1>Adventní kalendář 2026 startuje 1. 12.</h1>
-    <p>Od 1. prosince na vás každý den čeká nová puzzle hra. Pravé šifry si dáme na Grafickém večeru a ta finální čeká tady na konci kalendáře.</p>
+    <p>Od 1. prosince na vás každý den čeká nová puzzle hra. Na úvod adventního kalendáře si dorazte vyluštit pár opravdových šifer a dozvědět se něco o tom, jak vznikají.</p>
     <section class="event" aria-label="Grafický večer">
       <h2>Grafické večery: start kalendáře</h2>
       <p class="sub">Šifry a šifrovací hry</p>
