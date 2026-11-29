@@ -11,6 +11,14 @@
   <meta property="og:image" content="https://grafit.games/assets/roboti4.png" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/png" href="../assets/Robot.png" />
+  <script>
+    // From 1 December 2026 (Prague time) send visitors straight to the calendar.
+    // Until then this page stays as the "starts on 1 December" teaser.
+    try {
+      var today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Prague" });
+      if (today >= "2026-12-01") { location.replace("2026/"); }
+    } catch (e) { /* keep the teaser */ }
+  </script>
   <style>
     :root { --bg: #050505; --text: #eaf2ff; --muted: #9fb3d1; --gold: #f7c948; }
     * { box-sizing: border-box; }
@@ -42,6 +50,11 @@
     }
     .btn:hover { filter: brightness(1.05); }
     .back { display: block; margin-top: 28px; color: var(--muted); font-size: 0.95rem; }
+    @media (max-width: 640px) {
+      body { align-items: flex-start; padding-top: 96px; }
+      .brand { top: 16px; left: 16px; width: 52px; }
+      .art rect:last-child { opacity: 0.6; }
+    }
   </style>
 </head>
 <body>

@@ -42,6 +42,11 @@
     }
     .btn:hover { filter: brightness(1.05); }
     .back { display: block; margin-top: 28px; color: var(--muted); font-size: 0.95rem; }
+    @media (max-width: 640px) {
+      body { align-items: flex-start; padding-top: 96px; }
+      .brand { top: 16px; left: 16px; width: 52px; }
+      .art rect:last-child { opacity: 0.6; }
+    }
   </style>
 </head>
 <body>
