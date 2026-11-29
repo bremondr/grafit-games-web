@@ -27,6 +27,15 @@
     img { width: 96px; height: auto; margin-bottom: 8px; }
     h1 { margin: 0 0 12px; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.15; }
     p { margin: 0 0 12px; color: var(--muted); font-size: 1.1rem; line-height: 1.5; }
+    .event {
+      margin: 20px auto 8px; padding: 16px 20px; max-width: 28rem; text-align: left; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(247, 201, 72, 0.35);
+    }
+    .event h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--gold); }
+    .event .sub { margin: 0 0 10px; font-size: 1rem; }
+    .event dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 1rem; }
+    .event dt { color: var(--muted); }
+    .event dd { margin: 0; color: var(--text); font-weight: 600; }
     .btn {
       display: inline-block; margin-top: 12px; padding: 12px 22px; border-radius: 12px; font-weight: 600;
       text-decoration: none; color: #1a1f2e; background: linear-gradient(180deg, #ffd36e, var(--gold));
@@ -40,7 +49,14 @@
     <img src="../../assets/Robot.png" alt="malý robot" />
     <h1>Adventní kalendář 2026 startuje 1. 12.</h1>
     <p>Od 1. prosince na vás každý den čeká nová hra a šifra. Přijďte se podívat!</p>
-    <p>Start oslavíme <strong>1. 12. večer</strong> na Grafickém večeru na téma šifry a šifrovací hry.</p>
+    <section class="event" aria-label="Grafický večer">
+      <h2>Grafické večery: start kalendáře</h2>
+      <p class="sub">Šifry a šifrovací hry</p>
+      <dl>
+        <dt>Kdy</dt><dd>1. 12. 2026, 18:00</dd>
+        <dt>Kde</dt><dd>TH:A-1455 (ggLab), FIT ČVUT</dd>
+      </dl>
+    </section>
     <p>Do té doby si můžete zahrát loňský ročník.</p>
     <a class="btn" href="../2025/">Kalendář 2025 &rarr;</a>
     <a class="back" href="/">Zpět na Grafit.games</a>
