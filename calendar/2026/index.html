@@ -1,16 +1,16 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="cs">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Adventní kalendář Grafit.games 2026</title>
+  <title>Adventní kalendář 2026</title>
   <meta name="description" content="Každý den od 1. prosince jedna hra a jedno slovo. Čtyřiadvacet dní a jedno finále." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="cs_CZ" />
   <meta property="og:site_name" content="Grafit.games" />
   <meta property="og:title" content="Adventní kalendář Grafit.games 2026" />
   <meta property="og:description" content="Každý den od 1. prosince jedna hra a jedno slovo. Čtyřiadvacet dní a jedno finále." />
-  <meta property="og:url" content="https://grafit.games/calendar/2026/" />
+  <meta property="og:url" content="https://grafit.games/calendar/" />
   <meta property="og:image" content="https://grafit.games/assets/og-advent-2026.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
@@ -22,110 +22,84 @@
   <meta name="twitter:image" content="https://grafit.games/assets/og-advent-2026.png" />
   <meta name="twitter:image:alt" content="Vánoční stromek se zlatou hvězdou pod noční oblohou s padajícím sněhem" />
   <link rel="icon" type="image/png" href="../../assets/postavicka-modra-ikona.png" />
-  <style>
-    :root { --bg: #050505; --text: #eaf2ff; --muted: #9fb3d1; --gold: #f7c948; }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; }
-    body {
-      display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px 16px;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); text-align: center;
-      background: var(--bg);
-    }
-    .brand { position: fixed; top: 20px; left: 20px; z-index: 2; display: block; width: 72px; }
-    .brand img { display: block; width: 100%; height: auto; margin: 0; filter: invert(1); }
-    .art { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
-    main { position: relative; z-index: 1; max-width: 36rem; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85); }
-    img { width: 96px; height: auto; margin-bottom: 8px; }
-    img.postavicka { width: 72px; height: 120px; image-rendering: pixelated; }
-    h1 { margin: 0 0 12px; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.15; }
-    p { margin: 0 0 12px; color: var(--muted); font-size: 1.1rem; line-height: 1.5; }
-    .event {
-      margin: 20px auto 8px; padding: 16px 20px; max-width: 28rem; text-align: left; border-radius: 14px;
-      background: rgba(5, 5, 5, 0.72); border: 1px solid rgba(247, 201, 72, 0.35);
-    }
-    .event h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--gold); }
-    .event .sub { margin: 0 0 10px; font-size: 1rem; }
-    .event dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 1rem; }
-    .event dt { color: var(--muted); }
-    .event dd { margin: 0; color: var(--text); font-weight: 600; }
-    .btn {
-      display: inline-block; margin-top: 12px; padding: 12px 22px; border-radius: 12px; font-weight: 600;
-      text-decoration: none; color: #1a1f2e; background: linear-gradient(180deg, #ffd36e, var(--gold));
-    }
-    .btn:hover { filter: brightness(1.05); }
-    .back { display: block; margin-top: 28px; color: var(--muted); font-size: 0.95rem; }
-    @media (max-width: 640px) {
-      body { align-items: flex-start; padding-top: 96px; }
-      .brand { top: 16px; left: 16px; width: 52px; }
-      .art rect:last-child { opacity: 0.6; }
-    }
-  </style>
+  <link rel="stylesheet" href="calendar.css" />
+  <link rel="stylesheet" href="puzzle.css" />
 </head>
 <body>
-  <a class="brand" href="/" aria-label="Grafit.games"><img src="../../assets/logos/grafit_bw.png" alt="Grafit logo" /></a>
-  <!-- Decorative background in the style of the Grafické večery poster: ribbon, letter tiles, puzzle pieces. -->
-  <svg class="art" viewBox="0 0 2000 1130" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#8d6a45" />
-        <stop offset="0.45" stop-color="#c3a063" />
-        <stop offset="1" stop-color="#c9a566" />
-      </linearGradient>
-      <mask id="puzzleMask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="240">
-        <rect x="-20" y="-20" width="240" height="240" fill="#000" />
-        <rect x="20" y="20" width="160" height="160" rx="6" fill="#fff" />
-        <circle cx="100" cy="8" r="30" fill="#fff" />
-        <circle cx="192" cy="100" r="30" fill="#fff" />
-        <circle cx="8" cy="100" r="30" fill="#000" />
-        <circle cx="100" cy="192" r="30" fill="#000" />
-      </mask>
-      <g id="puzzle">
-        <rect x="-20" y="-20" width="240" height="240" fill="#4a93aa" mask="url(#puzzleMask)" />
-      </g>
-    </defs>
-    <!-- ribbon: shaded back layer, then the lit top layer -->
-    <path d="M-40 760 C230 430 520 380 720 650 C900 880 1060 640 1260 430 C1470 230 1720 470 2040 600 L2040 760 C1720 650 1470 460 1260 640 C1060 840 900 1060 720 840 C520 600 230 640 -40 960 Z"
-          fill="#4f3822" transform="translate(-24 26)" />
-    <path d="M-40 760 C230 430 520 380 720 650 C900 880 1060 640 1260 430 C1470 230 1720 470 2040 600 L2040 760 C1720 650 1470 460 1260 640 C1060 840 900 1060 720 840 C520 600 230 640 -40 960 Z"
-          fill="url(#ribbon)" />
-    <!-- letter tiles -->
-    <g transform="translate(690 470) rotate(-8)">
-      <rect x="-70" y="-60" width="150" height="150" rx="16" fill="#7b6a5c" transform="translate(-10 12)" />
-      <rect x="-70" y="-60" width="150" height="150" rx="16" fill="#d8d1a2" />
-      <text x="-2" y="40" font-family="system-ui, sans-serif" font-size="110" font-weight="700" text-anchor="middle" fill="#14110d">S</text>
-    </g>
-    <g transform="translate(1600 520) rotate(18)">
-      <rect x="-170" y="-170" width="340" height="340" rx="34" fill="#7b6a5c" transform="translate(-26 28)" />
-      <rect x="-170" y="-170" width="340" height="340" rx="34" fill="#d8d1a2" />
-      <text x="-10" y="60" font-family="system-ui, sans-serif" font-size="260" font-weight="700" text-anchor="middle" fill="#14110d">X</text>
-    </g>
-    <!-- puzzle pieces: dark teal shadow copy, then the lit piece -->
-    <g transform="translate(300 700) rotate(-22) scale(0.6)">
-      <use href="#puzzle" transform="translate(-14 20)" style="filter: brightness(0.38)" />
-      <use href="#puzzle" />
-    </g>
-    <g transform="translate(980 780) rotate(24) scale(1.35)">
-      <use href="#puzzle" transform="translate(-14 20)" style="filter: brightness(0.38)" />
-      <use href="#puzzle" />
-    </g>
-    <!-- keeps the centre readable -->
-    <rect width="2000" height="1130" fill="#050505" opacity="0.22" />
-  </svg>
-  <main>
-    <img class="postavicka" src="../../assets/postavicka-modra-stoji.png" alt="Postavička z kalendáře" width="72" height="120" />
-    <h1>Adventní kalendář 2026 startuje 1. 12.</h1>
-    <p>Od 1. prosince na tebe každý den čeká nová puzzle hra. Na úvod adventního kalendáře si doraz vyluštit pár opravdových šifer a dozvědět se něco o tom, jak vznikají.</p>
-    <section class="event" aria-label="Grafický večer">
-      <h2>Grafické večery</h2>
-      <p class="sub">Šifry a šifrovací hry</p>
-      <dl>
-        <dt>Kdy</dt><dd>1. 12. 2026, 18:00</dd>
-        <dt>Kde</dt><dd>TH:A-1455 (ggLab), FIT ČVUT</dd>
-      </dl>
-    </section>
-    <p>Do té doby si můžeš zahrát loňský ročník.</p>
-    <a class="btn" href="../2025/">Kalendář 2025 &rarr;</a>
-    <a class="back" href="/">Zpět na Grafit.games</a>
-  </main>
+  <!-- Festive decorations -->
+  <div class="lights lights-on" aria-hidden="true"></div>
+  <!-- Lightweight snow overlay; flakes are injected via JS for ambience -->
+  <div class="snow" aria-hidden="true" id="snow"></div>
+
+  <header>
+    <h1>Grafit Advent</h1>
+    <p class="subtitle" id="themeName" hidden></p>
+    <p class="intro" id="intro">Každý den od 1. prosince na tebe čeká jedna hra. Když ji dohraješ, dostaneš slovo. Napiš ho do pole pod hrou a odemkne se obrázek dne. Na velikosti písmen ani na diakritice nezáleží. Až odemkneš všech čtyřiadvacet obrázků, čeká tě finále.</p>
+  </header>
+
+  <!-- Doors grid remains empty until JS renders the randomized order -->
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <section class="puzzle-panel" id="puzzlePanel" hidden>
+    <p class="puzzle-panel__lead">
+      Všechny obrázky jsou odemčené! Slož z dílků čtyři obrázky a zjisti, jaké heslo se v nich skrývá.
+    </p>
+    <div id="puzzleMount"></div>
+  </section>
+
+  <section class="finale-panel" id="finalePanel" hidden>
+    <p class="finale-panel__lead">
+      Všechny obrázky jsou odemčené! Zadej poslední kód a odkryj závěrečnou zprávu.
+    </p>
+    <div class="input-row finale-panel__input">
+      <input id="finaleInput" type="text" placeholder="Zadej tajný kód" autocomplete="off" />
+      <button class="btn primary" type="button" id="finaleSubmit">Zobrazit</button>
+    </div>
+    <small id="finaleHint" class="finale-hint" hidden aria-live="polite"></small>
+    <div class="finale-message" id="finaleMessage" hidden></div>
+  </section>
+
+  <!-- Modal that shows the selected day and handles the unlock flow -->
+  <dialog id="dayModal" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <strong id="modalTitle">Datum</strong>
+      <button class="btn" id="closeModal" aria-label="Zavřít">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="game-panel" id="gamePanel"></div>
+      <div class="game-toolbar" id="gameToolbar" hidden>
+        <button class="btn" id="fullscreenGame" type="button" aria-pressed="false" aria-controls="gamePanel">Celá obrazovka</button>
+      </div>
+      <img id="dayImage" alt="Obrázek okénka" hidden aria-hidden="true" />
+      <div class="input-row">
+        <input id="dayInput" type="text" placeholder="Zadej heslo"/>
+        <button class="btn primary" id="submitNote">Odemknout</button>
+      </div>
+      <small id="unlockHint" style="color:#ff7961;display:none">Tohle heslo to není. Zkus to ještě jednou, na velikosti písmen ani na diakritice nezáleží.</small>
+      <a id="replayGame" class="btn" href="#" target="_blank" rel="noopener" hidden>Hrát znovu v novém okně</a>
+    </div>
+  </dialog>
+
+  <!-- Easter egg: two little characters, see postavicky.js. Decoration only, click-through. -->
+  <div class="postavicky" id="postavicky" aria-hidden="true">
+    <span class="postavicka postavicka--modra"></span>
+    <span class="postavicka postavicka--cervena"></span>
+  </div>
+
+  <footer>
+    <div class="footer-track" id="footerTrack">
+      <span class="footer-text" id="footerText">
+        Kalendář pro tebe připravili Ondra, Honza a Lucka z <a href="/" class="footer-link">Grafit.games</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="themes.js" defer></script>
+  <script src="weather.js" defer></script>
+  <script src="puzzle.js" defer></script>
+  <script src="gamesize.js" defer></script>
+  <script src="postavicky.js" defer></script>
+  <script src="calendar.js" defer></script>
+  <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
 </body>
 </html>

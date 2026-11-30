@@ -302,6 +302,41 @@ h1 {
   z-index: 1;
 }
 
+/* Week 2: hoar frost creeps over the doors from the edges inwards. weather.js sets --frost (0 to 0.9) on every
+   door; it is a registered property so the change fades in smoothly. */
+@property --frost {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.door {
+  --frost: 0;
+}
+
+:root[data-theme="theme-2"] .door {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    --frost 1.5s linear;
+}
+
+:root[data-theme="theme-2"] .door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .97 0 0 0 0 1 0 0 0 2.6 -.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-size: 90px 90px;
+  opacity: calc(var(--frost) * 1.1);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent calc(95% - var(--frost) * 85%), #000 100%);
+  mask-image: radial-gradient(ellipse at center, transparent calc(95% - var(--frost) * 85%), #000 100%);
+  box-shadow: inset 0 0 calc(var(--frost) * 26px) calc(var(--frost) * 5px) rgba(225, 243, 255, 0.7);
+}
+
 .door:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
@@ -518,6 +553,56 @@ footer {
   box-shadow: 0 4px 12px rgba(5, 7, 15, 0.8) inset;
 }
 
+/* The floor of the footer is a path whose look follows the week: a dirt path in autumn (week 1), white ice in
+   week 2, a trampled snowy path in weeks 3 and 4. Same box for all of them (the little characters stand in it). */
+:root[data-theme="theme-1"] .footer-track::before,
+:root[data-theme="theme-3"] .footer-track::before,
+:root[data-theme="theme-4"] .footer-track::before {
+  bottom: -8px;
+  height: 46px;
+  border-radius: 0;
+}
+
+:root[data-theme="theme-1"] .footer-track::before {
+  background:
+    radial-gradient(circle at 12% 40%, rgba(40, 24, 12, 0.55) 0 2px, transparent 3px),
+    radial-gradient(circle at 47% 65%, rgba(40, 24, 12, 0.5) 0 2px, transparent 3px),
+    radial-gradient(circle at 78% 35%, rgba(190, 150, 100, 0.45) 0 2px, transparent 3px),
+    radial-gradient(circle at 31% 80%, rgba(190, 150, 100, 0.4) 0 1.5px, transparent 2.5px),
+    linear-gradient(180deg, #6b5a3a 0, #7a5a34 5px, #5c4126 20px, #3d2a18 100%);
+  background-size: 90px 46px, 130px 46px, 110px 46px, 70px 46px, 100% 100%;
+  box-shadow: 0 -3px 8px rgba(30, 40, 20, 0.45);
+  border-top: 3px solid rgba(110, 120, 60, 0.7); /* a rim of dry grass along the path */
+}
+
+:root[data-theme="theme-3"] .footer-track::before {
+  background:
+    radial-gradient(ellipse at 20% 0, rgba(255, 255, 255, 0.9) 0 14px, transparent 16px),
+    radial-gradient(ellipse at 70% 0, rgba(255, 255, 255, 0.9) 0 18px, transparent 20px),
+    linear-gradient(180deg, #ffffff 0, #eaf6fb 6px, #bcd8e4 22px, #8fb4c6 100%);
+  background-size: 150px 46px, 210px 46px, 100% 100%;
+  box-shadow: 0 -2px 12px rgba(220, 245, 255, 0.4);
+}
+
+:root[data-theme="theme-4"] .footer-track::before {
+  background:
+    radial-gradient(ellipse at 30% 0, rgba(255, 255, 255, 0.9) 0 16px, transparent 18px),
+    radial-gradient(ellipse at 80% 0, rgba(255, 255, 255, 0.9) 0 12px, transparent 14px),
+    linear-gradient(180deg, #fbfdff 0, #e3eafb 6px, #aab8e0 22px, #7482b8 100%);
+  background-size: 180px 46px, 130px 46px, 100% 100%;
+  box-shadow: 0 -2px 12px rgba(200, 215, 255, 0.4);
+}
+
+/* Week 2: the floor of the footer is a sheet of white ice (the little characters slide on it, see postavicky.js). */
+:root[data-theme="theme-2"] .footer-track::before {
+  bottom: -8px;
+  height: 46px;
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0, rgba(226, 242, 255, 0.92) 6px, rgba(190, 220, 240, 0.9) 100%);
+  box-shadow: 0 -2px 14px rgba(200, 230, 255, 0.55);
+}
+
 .footer-text {
   position: absolute;
   left: 32px;
@@ -626,6 +711,56 @@ footer {
   will-change: transform;
 }
 
+.postavicka-z {
+  position: absolute;
+  font: 700 16px/1 ui-monospace, Menlo, Consolas, monospace;
+  color: var(--accent-light);
+  text-shadow: 0 1px 0 var(--accent-shadow);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.postavicka-z.on {
+  animation: z-float 2.6s ease-in-out infinite;
+}
+
+@keyframes z-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.8);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -22px) scale(1.2);
+  }
+}
+
+.snowman {
+  position: absolute;
+  display: none;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+}
+
+.snowman--pop {
+  animation: snowman-pop 0.45s ease-out;
+}
+
+@keyframes snowman-pop {
+  0% {
+    transform: scale(0.75, 0.6);
+  }
+  60% {
+    transform: scale(1.08, 1.1);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
 .postavicka--modra {
   background-image: url("../../assets/postavicka-modra.png");
 }
@@ -717,7 +852,7 @@ footer {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  z-index: 0;
+  z-index: -1; /* behind the page, so the opaque night sky of week 2 does not cover the header */
   display: block;
 }
 

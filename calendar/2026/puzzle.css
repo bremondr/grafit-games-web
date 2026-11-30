@@ -1,0 +1,36 @@
+/* Styles for puzzle.js. Colours are variables so the host page decides the look:
+   --pz-surface (board background), --pz-line, --pz-accent, --pz-text, --pz-muted. */
+.puzzle {
+  width: 100%;
+  min-width: 0;
+  max-width: 1100px;
+  margin-inline: auto;
+}
+
+.puzzle-canvas {
+  display: block;
+  max-width: 100%;
+  touch-action: none; /* dragging a piece must not scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 8px;
+  outline: none;
+}
+
+.puzzle-canvas:focus-visible {
+  outline: 2px solid var(--pz-accent, #ffda70);
+  outline-offset: 2px;
+}
+
+.puzzle-help {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: var(--pz-muted, #c3b0f0);
+}
+
+.puzzle-status {
+  min-height: 1.2em;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--pz-text, #fff6ae);
+}
