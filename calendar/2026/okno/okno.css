@@ -1,0 +1,145 @@
+/* Window animation (poster QR page). The palette comes from ../calendar.css (--bg, --accent, ...);
+   the --o-* variables below are the scene colours of each week, derived from the same palettes. */
+
+:root,
+:root[data-theme="theme-1"] {
+  --o-sky1: #34403b; --o-sky2: #8d8d70; --o-far: #566159; --o-mid: #414c45; --o-near: #27302b;
+  --o-ground: #4a4630; --o-ground2: #33341f; --o-fog: rgba(205, 205, 180, .33);
+  --o-snow: #e9efe6; --o-spark: #f2f6ea; --o-canopy: #a9571c; --o-canopy2: var(--accent);
+  --o-bark: #3a2c21; --o-hwall: #4a5249; --o-ice: #bfd4d6;
+}
+:root[data-theme="theme-2"] {
+  --o-sky1: #16202c; --o-sky2: #6a82a0; --o-far: #425972; --o-mid: #2e4157; --o-near: #17222f;
+  --o-ground: #9fb6cb; --o-ground2: #6f89a5; --o-fog: rgba(205, 228, 248, .22);
+  --o-snow: #eaf4fb; --o-spark: #f4fbff; --o-canopy: #2e4157; --o-canopy2: #425972;
+  --o-bark: #1a2531; --o-hwall: #3b516a; --o-ice: #c8def0;
+}
+:root[data-theme="theme-3"] {
+  --o-sky1: #123340; --o-sky2: #6cb6c8; --o-far: #8ccbd8; --o-mid: #b4e0ea; --o-near: #17505f;
+  --o-ground: #e6f7fb; --o-ground2: #a9d9e5; --o-fog: rgba(220, 250, 255, .2);
+  --o-snow: #f4fdff; --o-spark: #ffffff; --o-canopy: #17505f; --o-canopy2: #2f7f95;
+  --o-bark: #123340; --o-hwall: #2f7f95; --o-ice: #b6eaf5;
+}
+:root[data-theme="theme-4"] {
+  --o-sky1: #070b1c; --o-sky2: #2a3a80; --o-far: #34468c; --o-mid: #4a5ba5; --o-near: #0b1230;
+  --o-ground: #b4c0ec; --o-ground2: #6577bd; --o-fog: rgba(180, 190, 240, .15);
+  --o-snow: #e4e9ff; --o-spark: #fff7e0; --o-canopy: #0b1230; --o-canopy2: #141c44;
+  --o-bark: #0b1230; --o-hwall: #3a4c96; --o-ice: #c8d2f6;
+}
+:root {
+  --o-warm: #ffb45a;
+  --o-wall: color-mix(in srgb, var(--panel) 78%, #000);
+  --o-focus: var(--accent-light);
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  color-scheme: dark;
+}
+
+.frame { --ctl: 104px; display: flex; flex-direction: column; align-items: center; }
+.stage {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  width: min(100vw, calc((100vh - var(--ctl)) * 9 / 16));
+  width: min(100vw, calc((100dvh - var(--ctl)) * 9 / 16));
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--o-wall);
+  box-shadow: 0 0 60px rgba(0, 0, 0, .5);
+}
+.stage > svg { display: block; width: 100%; height: 100%; }
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: .5; background-size: 128px 128px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Controls under the picture (the frame leaves --ctl of room for them). */
+.controls {
+  position: relative; width: 100%; height: var(--ctl);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.skip { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
+.skip, .replay {
+  appearance: none; background: none; border: 0; padding: .45em .9em; margin: 0;
+  font: inherit; font-size: .82em; color: var(--muted); text-decoration: underline;
+  text-underline-offset: .2em; cursor: pointer; border-radius: .5em; opacity: .85;
+}
+.skip:hover, .replay:hover { color: var(--text); opacity: 1; }
+.cta {
+  display: inline-block; padding: .6em 1.6em; border-radius: 999px; text-decoration: none; font-weight: 600;
+  background: var(--accent); color: #111; box-shadow: 0 0 1.6em rgba(var(--accent-rgb), .45);
+}
+.cta:hover { background: var(--accent-light); }
+.skip:focus-visible, .replay:focus-visible, .cta:focus-visible {
+  outline: 3px solid var(--o-focus); outline-offset: 3px;
+}
+.end {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity 1.4s ease, transform 1.4s ease, visibility 0s 1.4s;
+}
+.end.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 1.4s ease, transform 1.4s ease; }
+
+/* Ambient loops (CSS, transform and opacity only). The JS story uses the Web Animations API. */
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick 2.6s ease-in-out var(--d, 0s) infinite; }
+.glow { animation: glowp 2.6s ease-in-out var(--d, 0s) infinite; }
+@keyframes flick {
+  0%, 100% { transform: scale(1, 1) skewX(0); }
+  20% { transform: scale(.94, 1.08) skewX(2.5deg); }
+  45% { transform: scale(1.05, .94) skewX(-2deg); }
+  70% { transform: scale(.97, 1.05) skewX(1.5deg); }
+}
+@keyframes glowp { 0%, 100% { opacity: .88; } 35% { opacity: 1; } 65% { opacity: .8; } }
+
+.leaf { animation: fall var(--t, 8s) linear var(--d, 0s) infinite; }
+@keyframes fall {
+  0% { transform: translate(0, calc(-1 * var(--y0) - 20px)) rotate(0); opacity: 0; }
+  8% { opacity: 1; }
+  25% { transform: translate(22px, calc(.25 * (340px - var(--y0)) - 20px)) rotate(90deg); }
+  50% { transform: translate(-6px, calc(.5 * (340px - var(--y0)))) rotate(180deg); }
+  75% { transform: translate(24px, calc(.75 * (340px - var(--y0)))) rotate(250deg); }
+  92% { opacity: 1; }
+  100% { transform: translate(8px, calc(340px - var(--y0))) rotate(330deg); opacity: 0; }
+}
+.flake { animation: snow var(--t, 9s) linear var(--d, 0s) infinite; }
+@keyframes snow {
+  0% { transform: translate(0, calc(-1 * var(--y0) - 10px)); opacity: 0; }
+  8% { opacity: .95; }
+  50% { transform: translate(10px, calc(.5 * (340px - var(--y0)))); }
+  92% { opacity: .95; }
+  100% { transform: translate(-4px, calc(340px - var(--y0))); opacity: 0; }
+}
+.drift { animation: drift 15s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-70px); } }
+.tw { animation: twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes twinkle { 0%, 100% { opacity: .35; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+.blink { animation: blink 5s ease-in-out var(--d, 0s) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+
+.sway { transform-box: fill-box; transform-origin: 50% 0; animation: sway 8s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes sway { from { transform: skewX(-.7deg); } to { transform: skewX(.7deg); } }
+.steam { animation: steam 4.2s ease-out var(--d, 0s) infinite; opacity: 0; }
+@keyframes steam { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: .5; } 100% { transform: translateY(-14px); opacity: 0; } }
+
+.flap { animation: flap .55s ease-in-out var(--d, 0s) infinite alternate; transform-box: fill-box; transform-origin: 50% 70%; }
+@keyframes flap { from { transform: scaleY(1.15); } to { transform: scaleY(-.35); } }
+
+.is-paused *, .is-paused { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.force-motion) .flame, :root:not(.force-motion) .glow, :root:not(.force-motion) .leaf,
+  :root:not(.force-motion) .flake, :root:not(.force-motion) .drift, :root:not(.force-motion) .tw,
+  :root:not(.force-motion) .blink, :root:not(.force-motion) .flap, :root:not(.force-motion) .sway, :root:not(.force-motion) .steam { animation: none !important; }
+  :root:not(.force-motion) .steam { opacity: .35; }
+  .end, .end.is-on { transition: none; }
+}

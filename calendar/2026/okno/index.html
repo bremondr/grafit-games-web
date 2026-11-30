@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="theme-1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adventní kalendář Grafit.games 2026</title>
+  <meta name="description" content="Každý den od 1. prosince jedna hra a jedno slovo. Čtyřiadvacet dní a jedno finále.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="Grafit.games">
+  <meta property="og:title" content="Adventní kalendář Grafit.games 2026">
+  <meta property="og:description" content="Každý den od 1. prosince jedna hra a jedno slovo. Čtyřiadvacet dní a jedno finále.">
+  <meta property="og:url" content="https://grafit.games/calendar/2026/okno/">
+  <meta property="og:image" content="https://grafit.games/assets/og-advent-2026.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vánoční stromek se zlatou hvězdou pod noční oblohou s padajícím sněhem">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="../../../assets/postavicka-modra-ikona.png">
+  <link rel="stylesheet" href="../calendar.css">
+  <link rel="stylesheet" href="okno.css">
+</head>
+<body>
+  <div class="frame">
+    <main class="stage" id="stage">
+      <svg id="scene" viewBox="0 0 360 640" aria-hidden="true" focusable="false"></svg>
+      <div class="grain" id="grain" aria-hidden="true"></div>
+      <p class="sr-only" id="desc"></p>
+      <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+    </main>
+    <div class="controls">
+      <button type="button" class="skip" id="skip">Přeskočit</button>
+      <div class="end" id="end" inert>
+        <a class="cta" id="cta" href="../">Otevřít kalendář</a>
+        <button type="button" class="replay" id="replay">Přehrát znovu</button>
+      </div>
+    </div>
+  </div>
+  <script src="../themes.js"></script>
+  <script src="okno.js"></script>
+</body>
+</html>
