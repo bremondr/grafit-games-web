@@ -738,6 +738,9 @@
     document.getElementById("desc").textContent =
       `${SCENES[theme.id].desc} Na adventním věnci na stole u okna hoří ${candles}.`;
     cta.href = CALENDAR_URL;
+    cta.addEventListener("click", () => {
+      if (typeof window.trackEvent === "function") window.trackEvent("okno_kliknuti");
+    });
     grainTile();
 
     // Candle of the week lights up while the window brightens.

@@ -394,6 +394,7 @@
         computeLayout();
         resizeCanvasOnly();
         say("Hotovo, všechny čtyři obrázky jsou složené.");
+        if (typeof global.trackEvent === "function") global.trackEvent("puzzle_slozeno");
         save();
         applyTargets(true);
         draw();

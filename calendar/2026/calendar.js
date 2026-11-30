@@ -82,6 +82,9 @@ function openDay(day) {
   setGameSource(day);
   modal.showModal();
   updateGameSize();
+  if (!storedPasswords[day]) {
+    trackEvent("hra_spustena", { den: day });
+  }
   autoUnlockIfStored(day);
 }
 
@@ -206,6 +209,7 @@ async function handleUnlock(event) {
   try {
     await showImageForPassword(password, currentDay);
     rememberPassword(currentDay, password);
+    trackEvent("den_odemcen", { den: currentDay });
   } catch (error) {
     console.error("Decrypt failed", error);
     unlockHint.style.display = "inline";
@@ -793,6 +797,7 @@ async function handleFinaleUnlock() {
     const message = await decryptFinalMessage(password);
     showFinalMessage(message);
     rememberFinalMessage(password, message);
+    trackEvent("finale_odemceno");
   } catch (error) {
     console.error("Final message decrypt failed", error);
     setFinaleHintMessage("Tenhle kód to není. Zkus to ještě jednou, na velikosti písmen ani na diakritice nezáleží.");
