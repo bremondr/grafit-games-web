@@ -189,13 +189,19 @@
 
   // ---------- resting, sleeping and the snowman ----------
 
-  // Any key: everybody wakes up and the building stops.
-  function noteActivity() {
+  // A key of one character wakes only that character (the other keeps dozing or sleeping).
+  // Building the snowman stops for both, because it needs both; the one that was building was busy, not idle.
+  function noteActivity(index) {
     const now = performance.now();
-    chars.forEach((c) => {
-      c.rest = 0;
-      c.idleSince = now;
-      c.auto = null;
+    chars.forEach((c, i) => {
+      if (i === index) {
+        c.rest = 0;
+        c.idleSince = now;
+        c.auto = null;
+      } else if (c.auto) {
+        c.auto = null;
+        c.idleSince = now;
+      }
     });
   }
 
@@ -432,7 +438,7 @@
       return;
     }
     chars[mapped.index].ctl[mapped.control] = true;
-    noteActivity();
+    noteActivity(mapped.index);
     // Only keys we really use; Up/Down keep scrolling the page until the blue one hangs on a wall.
     const scrolls = event.code === "ArrowUp" || event.code === "ArrowDown";
     if (!scrolls || chars[0].wall !== 0) {
