@@ -104,6 +104,7 @@ function resetModalState() {
   unlockHint.style.display = "none";
   setGamePanelHidden(false);
   replayGameLink.hidden = true;
+  replayingSolved = false;
 }
 
 function base64ToArrayBuffer(str) {
@@ -356,6 +357,10 @@ function mountGameFrame(day, url) {
     focusGameFrame();
   });
   frame.src = url;
+  // Touch devices get on-screen keys (touchcontrols.js); they sit right under the game.
+  if (window.TouchControls) {
+    window.TouchControls.mount(frame, gamePanel);
+  }
   updateGameSize();
 }
 
@@ -376,6 +381,16 @@ function focusGameFrame() {
 // ---- Game size and full screen ----
 // The game has a base size of 640x360 and is shown at a whole multiple of it (see gamesize.js).
 const DIALOG_MARGIN = 16; // space the dialog keeps from the viewport edge
+// With the on-screen keys (touch devices) the dialog goes edge to edge, so the game gets every pixel it can.
+// Phones: fill the width even when that is not a whole multiple of 640x360 (1 = take sharp sizes only when exact).
+// Otherwise a phone with devicePixelRatio 2-3 would be held at 1x, about half of the screen width.
+function gameMinFill() {
+  return dialogMargin() === 0 ? 1 : undefined;
+}
+
+function dialogMargin() {
+  return document.documentElement.classList.contains("touch-controls") ? 0 : DIALOG_MARGIN;
+}
 
 function gameShell() {
   return gamePanel.querySelector(".game-shell");
@@ -386,9 +401,14 @@ function isGameFullscreen() {
   return Boolean(shell) && document.fullscreenElement === shell;
 }
 
+// Touch devices: the button that would go full screen starts the sideways stage instead (touchcontrols.js).
+function touchGame() {
+  return Boolean(window.TouchControls && window.TouchControls.wanted());
+}
+
 function setGamePanelHidden(hidden) {
   gamePanel.hidden = hidden;
-  gameToolbar.hidden = hidden || !document.fullscreenEnabled;
+  gameToolbar.hidden = hidden || !(document.fullscreenEnabled || touchGame());
 }
 
 function setGameVars(element, size) {
@@ -416,8 +436,18 @@ function dialogChromeHeight(main) {
 
 function updateGameSize() {
   const dpr = window.devicePixelRatio || 1;
+  if (window.TouchControls && window.TouchControls.staged() && gameShell()) {
+    // Stage mode (phones): the game fills the whole screen, sideways. Held upright, the stage is turned 90 degrees (calendar.css).
+    const upright = window.innerHeight > window.innerWidth;
+    // The keys sit in the side margins (16 px edge + 84 px key + 10 px air), so the game never touches them.
+    const sides = 2 * 110;
+    const w = (upright ? window.innerHeight : window.innerWidth) - sides;
+    const h = upright ? window.innerWidth : window.innerHeight;
+    setGameVars(gameShell(), GameSize.pickGameScale(w, h, dpr, 1));
+    return;
+  }
   if (isGameFullscreen()) {
-    setGameVars(gameShell(), GameSize.pickGameScale(window.innerWidth, window.innerHeight, dpr));
+    setGameVars(gameShell(), GameSize.pickGameScale(window.innerWidth, window.innerHeight, dpr, gameMinFill()));
     return;
   }
   gameShell()?.style.removeProperty("--game-w");
@@ -428,9 +458,13 @@ function updateGameSize() {
   const bodyStyle = getComputedStyle(modalBody);
   const padX = parseFloat(bodyStyle.paddingLeft) + parseFloat(bodyStyle.paddingRight);
   const main = gamePanel.hidden ? dayImage : gamePanel;
-  const availW = window.innerWidth - DIALOG_MARGIN - padX;
-  const availH = window.innerHeight - DIALOG_MARGIN - dialogChromeHeight(main);
-  const size = GameSize.pickGameScale(availW, availH, dpr);
+  const availW = window.innerWidth - dialogMargin() - padX;
+  let availH = window.innerHeight - dialogMargin() - dialogChromeHeight(main);
+  if (dialogMargin() === 0 && window.innerHeight > window.innerWidth) {
+    // Phone held upright: the game always takes the full width; there is plenty of height below it.
+    availH = Infinity;
+  }
+  const size = GameSize.pickGameScale(availW, availH, dpr, gameMinFill());
   setGameVars(modal, size);
   modal.style.setProperty("--dialog-w", `${(size.cssW + padX).toFixed(3)}px`);
 }
@@ -452,17 +486,56 @@ async function toggleGameFullscreen() {
 }
 
 function syncFullscreenButton() {
+  if (touchGame()) {
+    return;
+  }
   const on = isGameFullscreen();
   fullscreenButton.setAttribute("aria-pressed", String(on));
   fullscreenButton.textContent = on ? "Zavřít celou obrazovku" : "Celá obrazovka";
 }
 
+let replayingSolved = false; // the game on the stage was started from a solved day
+
 function setupGameSizing() {
   gameToolbar.hidden = true;
-  if (!document.fullscreenEnabled) {
-    fullscreenButton.hidden = true; // e.g. iPhone Safari: no Fullscreen API for elements
+  if (touchGame()) {
+    fullscreenButton.textContent = "Hrát na šířku";
+    fullscreenButton.removeAttribute("aria-pressed");
+    fullscreenButton.addEventListener("click", () => window.TouchControls.setStage(true));
+    // After the day is solved, "play again in a new window" starts the game again on the stage instead.
+    replayGameLink.textContent = "Hrát znovu na šířku";
+    replayGameLink.removeAttribute("target");
+    replayGameLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (currentDay == null) {
+        return;
+      }
+      dayImage.hidden = true;
+      dayImage.setAttribute("aria-hidden", "true");
+      replayGameLink.hidden = true;
+      setGamePanelHidden(false);
+      setGameSource(currentDay);
+      updateGameSize();
+      replayingSolved = true;
+      window.TouchControls.setStage(true);
+    });
+    // Leaving the stage after replaying a solved day brings the unlocked picture back.
+    window.addEventListener("touchstage", (event) => {
+      if (event.detail.on || !replayingSolved) {
+        return;
+      }
+      replayingSolved = false;
+      const day = currentDay;
+      if (day != null && storedPasswords[day]) {
+        showImageForPassword(storedPasswords[day], day).catch((error) => console.warn("Showing the picture failed.", error));
+      }
+    });
+  } else {
+    if (!document.fullscreenEnabled) {
+      fullscreenButton.hidden = true; // e.g. iPhone Safari: no Fullscreen API for elements
+    }
+    fullscreenButton.addEventListener("click", toggleGameFullscreen);
   }
-  fullscreenButton.addEventListener("click", toggleGameFullscreen);
   document.addEventListener("fullscreenchange", () => {
     syncFullscreenButton();
     updateGameSize();
@@ -488,6 +561,9 @@ function setupGameSizing() {
 function teardownGame() {
   if (isGameFullscreen()) {
     document.exitFullscreen().catch(() => {});
+  }
+  if (window.TouchControls) {
+    window.TouchControls.unmount();
   }
   const frame = gamePanel.querySelector("iframe");
   if (frame) {

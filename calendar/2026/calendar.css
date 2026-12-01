@@ -461,6 +461,156 @@ dialog::backdrop {
   justify-content: center;
 }
 
+/* On-screen keys for touch devices (touchcontrols.js), drawn like keys of a keyboard. They live on the stage only. */
+.touch-pad {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.touch-key {
+  font: 700 18px/1 system-ui, sans-serif;
+  color: var(--accent-shadow, #1b2340);
+  background: linear-gradient(var(--accent-light, #f4f1e8), var(--accent, #d9d4c4));
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-bottom: 4px solid rgba(0, 0, 0, 0.4);
+  border-radius: 10px;
+  min-width: 0;
+  height: 58px;
+  padding: 0 8px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-key--b { display: none; }
+
+.touch-key.is-down {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+  filter: brightness(0.88);
+}
+
+/* With the on-screen keys the dialog fills the screen so the game and the keys can be as big as possible. */
+html.touch-controls dialog {
+  width: 100vw;
+  min-width: 0;
+  max-width: 100vw;
+  max-height: 100vh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+
+html.touch-controls .modal-head { padding: 6px 12px; }
+/* The game (the iframe) spans the full width; everything else in the dialog keeps a 10 px side margin. */
+html.touch-controls .modal-body { padding: 8px 0 14px; }
+html.touch-controls .modal-body > :not(.game-panel) { max-width: calc(100% - 20px); }
+html.touch-controls .game-panel { border-radius: 0; width: var(--game-w, 100%); }
+
+@media (orientation: landscape) and (max-height: 560px) {
+  html.touch-controls .modal-head { padding: 2px 10px; }
+  html.touch-controls .modal-body { padding: 4px 0 6px; }
+}
+
+/* Stage: the game over the whole screen, sideways. Held upright, the stage is turned a quarter turn. */
+.game-shell--stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  width: 100vw;
+  height: 100vh;
+  width: 100dvw;
+  height: 100dvh;
+  background: #000;
+}
+
+@media (orientation: portrait) {
+  .game-shell--stage {
+    left: 100%;
+    width: 100vh;
+    height: 100vw;
+    width: 100dvh;
+    height: 100dvw;
+    transform-origin: 0 0;
+    transform: rotate(90deg);
+  }
+}
+
+/* "Zadat heslo" on the stage */
+.touch-stage-btn {
+  font: 600 15px/1 system-ui, sans-serif;
+  color: var(--accent-light, #fff);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(var(--accent-rgb, 255, 255, 255), 0.55);
+  border-radius: 10px;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+.touch-pad--over .touch-stage-btn {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  top: 16px;
+  padding: 9px 14px;
+  font-size: 14px;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Full screen, the stage or a phone held sideways: the keys float over the game, one thumb each side.
+   Bottom row: ← left, → right. Above them: Tab on the left, Mezerník on the right. R and Esc top right. */
+.touch-pad--over {
+  --edge: max(16px, env(safe-area-inset-left));
+  --edge-r: max(16px, env(safe-area-inset-right));
+  --low: max(16px, env(safe-area-inset-bottom));
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+}
+
+.touch-pad--over .touch-pad__move,
+.touch-pad--over .touch-pad__jump,
+.touch-pad--over .touch-pad__small {
+  display: contents;
+}
+
+.touch-pad--over .touch-key {
+  position: absolute;
+  pointer-events: auto;
+  opacity: 0.72;
+  flex: none;
+  min-width: 0;
+  height: 64px;
+  width: 84px;
+}
+
+.touch-pad--over .touch-key--left { left: var(--edge); bottom: var(--low); font-size: 28px; }
+.touch-pad--over .touch-key--right { right: var(--edge-r); bottom: var(--low); font-size: 28px; }
+.touch-pad--over .touch-key--b { display: block; }
+.touch-pad--over .touch-key--space,
+.touch-pad--over .touch-key--tab {
+  height: 56px;
+  width: 84px;
+  font-size: 14px;
+  padding: 0 4px;
+}
+
+/* Right thumb: Mezerník above →, Tab above that. Left thumb: the same above ←. */
+.touch-pad--over .touch-key--space { right: var(--edge-r); bottom: calc(var(--low) + 78px); }
+.touch-pad--over .touch-key--tab.touch-key--b { right: var(--edge-r); left: auto; bottom: calc(var(--low) + 148px); }
+.touch-pad--over .touch-key--space.touch-key--b { left: var(--edge); right: auto; bottom: calc(var(--low) + 78px); }
+.touch-pad--over .touch-key--tab { left: var(--edge); bottom: calc(var(--low) + 148px); }
+.touch-pad--over .touch-key--esc { right: var(--edge-r); top: 16px; height: 40px; width: 60px; font-size: 14px; }
+.touch-pad--over .touch-key--r { right: calc(var(--edge-r) + 72px); top: 16px; height: 40px; width: 60px; font-size: 14px; }
+.touch-pad--over .touch-key.is-down { opacity: 0.9; }
+
 .game-loading {
   position: absolute;
   inset: 0;
