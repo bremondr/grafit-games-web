@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Šifrovačka online</title>
+<style>
+/* Layout: one narrow column: hero, how it works, the form. Amber marks people, blue marks AI, as at the evening. */
+:root{--bg:#F4F6F9;--fg:#17202A;--muted:#566677;--card:#FFFFFF;--line:#D5DCE5;--night:#0F1730;--night-fg:#F4F1E8;--gold:#F2C14E;--accent:#2D6CDF;--btn:#17202A;--btn-fg:#F4F6F9;--warn-bg:#FFF4D6;--warn-fg:#5A3E00;--ok-bg:#E3F4EA;--ok-fg:#12532D;--err:#B3261E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111821;--fg:#E8EDF3;--muted:#9AA8B8;--card:#1A2430;--line:#2C3948;--accent:#8DB4FF;--btn:#F2C14E;--btn-fg:#1B1400;--warn-bg:#3A2F10;--warn-fg:#F2D48A;--ok-bg:#12301F;--ok-fg:#9BE0B4;--err:#FF8F88;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111821;--fg:#E8EDF3;--muted:#9AA8B8;--card:#1A2430;--line:#2C3948;--accent:#8DB4FF;--btn:#F2C14E;--btn-fg:#1B1400;--warn-bg:#3A2F10;--warn-fg:#F2D48A;--ok-bg:#12301F;--ok-fg:#9BE0B4;--err:#FF8F88;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:18px/1.55 Inter,system-ui,sans-serif;margin:0}
+.in{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{background:var(--night);color:var(--night-fg);padding-top:44px;padding-bottom:44px}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9FB0C2;margin:0 0 14px}
+h1{font:700 clamp(36px,8vw,56px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 0 16px;text-wrap:balance}
+h1 span{color:var(--gold)}
+.lead{font-size:19px;margin:0;color:#D5DEE8;max-width:56ch}
+h2{font:700 26px/1.15 "Space Grotesk",Inter,sans-serif;margin:0 0 12px;text-wrap:balance}
+section.s{padding-block:36px;border-top:1px solid var(--line)}
+section.s:first-of-type{border-top:0}
+p{margin:0 0 14px}.muted{color:var(--muted)}
+.btn{display:inline-block;background:var(--btn);color:var(--btn-fg);font:600 17px/1 Inter,system-ui,sans-serif;text-decoration:none;border:0;border-radius:8px;padding:14px 22px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.banner{background:var(--warn-bg);color:var(--warn-fg);border-radius:10px;padding:12px 16px;font-size:16px;margin-bottom:18px}
+form{display:flex;flex-direction:column;gap:22px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend,.lab{font-weight:600;margin-bottom:8px;padding:0;display:block}
+.hint{color:var(--muted);font-size:14px;font-weight:400}
+select,input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:17px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+textarea{min-height:90px;resize:vertical}
+.scale{display:flex;flex-direction:column;gap:6px}
+.scale label,.yn label{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+.scale input,.yn input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.scale .n{font-weight:700;width:18px}
+.yn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{border-radius:10px;padding:14px 16px;font-size:17px}
+.msg.ok{background:var(--ok-bg);color:var(--ok-fg)}.msg.err{background:var(--warn-bg);color:var(--err)}
+.err-t{color:var(--err);font-size:14px;margin-top:6px}
+.done-list{margin:10px 0 0;color:var(--muted);font-size:14px}
+footer{padding-block:28px 44px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+nav.top{background:var(--night);border-bottom:1px solid #26314f;padding-top:env(safe-area-inset-top,0px)}
+nav.top .in{display:flex;gap:20px;flex-wrap:wrap;padding-block:14px;font-size:15px}
+nav.top a{color:#C5D0DC;text-decoration:none;font-weight:600}
+nav.top a[aria-current]{color:var(--gold)}
+nav.top a:hover{color:var(--night-fg)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+</head>
+<body>
+<nav class="top"><div class="in">
+<a href="https://grafit.games/">← grafit.games</a>
+<a href="../">Grafický večer</a>
+<a href="./" aria-current="page">Šifrovačka online</a>
+<a href="../#prezentace">Prezentace</a>
+<a href="../#fotky">Fotky</a>
+</div></nav>
+
+<header class="hero"><div class="in">
+<p class="eyebrow">graFIT.games</p>
+<h1>Šifrovačka <span>online</span></h1>
+<p class="lead">Zkuste si šifry z Grafického večera a řekněte nám, jak se vám luštily. Odpovědi jsou anonymní.</p>
+</div></header>
+
+<main class="in">
+<section class="s">
+<h2>Jak to funguje</h2>
+<p>1. Stáhněte si zadání všech devíti šifer. Název šifry je jediné, co z nich poznáte, čísla ani autory na listech nenajdete.</p>
+<p>2. Vyberte šifru, zkuste ji vyluštit a vyplňte formulář níže. Můžete odpovědět u kolika šifer chcete, vždy zvlášť.</p>
+<p>3. Řešení ani odhalení autorů zatím nejsou k dispozici.</p>
+<p><a class="btn" href="../sifry-graficky-vecer.pdf" target="_blank" rel="noopener">Zadání šifer (PDF, 8 MB)</a></p>
+</section>
+
+<section class="s">
+<h2>Vaše odpověď</h2>
+<div class="banner" id="demo" hidden>Testovací režim: sběr dat není zapnutý, odpovědi se nikam neposílají.</div>
+<form id="f" novalidate>
+<div>
+<label class="lab" for="sifra">Která šifra?</label>
+<select id="sifra" name="sifra" required><option value="">Vyberte šifru</option></select>
+<div class="done-list" id="done"></div>
+<div class="err-t" id="e-sifra" hidden>Vyberte šifru.</div>
+</div>
+
+<fieldset>
+<legend>Vyluštili jste ji?</legend>
+<div class="yn">
+<label><input type="radio" name="vyreseno" value="ano"> Ano</label>
+<label><input type="radio" name="vyreseno" value="ne"> Ne</label>
+<label><input type="radio" name="vyreseno" value="castecne"> Částečně</label>
+</div>
+</fieldset>
+
+<div class="row2">
+<div><label class="lab" for="cas">Jak dlouho jste luštili? <span class="hint">v minutách, nepovinné</span></label>
+<input id="cas" name="cas_min" type="number" inputmode="numeric" min="0" max="600" step="1"></div>
+<div><label class="lab" for="reseni">Vaše řešení <span class="hint">nepovinné</span></label>
+<input id="reseni" name="reseni" type="text" maxlength="100" autocomplete="off"></div>
+</div>
+
+<fieldset>
+<legend>Jak moc vás šifra bavila?</legend>
+<div class="scale" id="q-zab"></div>
+<div class="err-t" id="e-zab" hidden>Vyberte jednu odpověď.</div>
+</fieldset>
+
+<fieldset>
+<legend>Jak těžká vám přišla?</legend>
+<div class="scale" id="q-tez"></div>
+<div class="err-t" id="e-tez" hidden>Vyberte jednu odpověď.</div>
+</fieldset>
+
+<fieldset>
+<legend>Kdo ji podle vás napsal?</legend>
+<div class="yn">
+<label><input type="radio" name="tip" value="clovek"> Člověk</label>
+<label><input type="radio" name="tip" value="ai"> AI</label>
+</div>
+<div class="err-t" id="e-tip" hidden>Vyberte jednu odpověď.</div>
+</fieldset>
+
+<div><label class="lab" for="kom">Komentář <span class="hint">nepovinné</span></label>
+<textarea id="kom" name="komentar" maxlength="500"></textarea></div>
+
+<div class="hp" aria-hidden="true"><label>Web <input type="text" name="web" tabindex="-1" autocomplete="off"></label></div>
+
+<div><button class="btn" type="submit" id="go">Odeslat odpověď</button></div>
+<div id="msg" role="status" aria-live="polite"></div>
+</form>
+<p class="muted" style="margin-top:18px;font-size:15px">Formulář nesbírá jména ani e-maily. Ukládá jen vaše odpovědi a čas odeslání. Použijeme je jako anonymní data k porovnání šifer.</p>
+</section>
+</main>
+<footer><div class="in">Grafický večer šifrovačky, graFIT.games</div></footer>
+
+<script>
+/* ---- Nastavení ---- */
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbzK4--Nw_NSmNmBGvWqQe5kI3S24m_yRA9xfjRO-3vaDNIur4QADZQqorFu_Gcx2uhW/exec";            // adresa Apps Script web aplikace (končí na /exec). Prázdné = testovací režim.
+var PO_ODESLANI = "diky";     // "diky" = jen poděkování, "autor" = ukáže autora šifry (vyplňte AUTORI)
+var AUTORI = {};              // např. {"1912": "člověk (Ondra)", "Čtverečky": "AI"} se použije jen při PO_ODESLANI = "autor"
+var SIFRY = ["Zeptáme se dětí","Sousedé","lupenu zřícení","1912","Čtverečky","Kočka na klávesnici","Nákupní seznam","Sídliště","Návod pro skřítky"];
+/* ------------------ */
+var LZ=["Vůbec ne","Spíš ne","Tak napůl","Spíš ano","Moc"],LT=["Příliš snadná","Spíš snadná","Tak akorát","Spíš těžká","Příliš těžká"];
+var $=function(id){return document.getElementById(id)};
+var K="sifrovacka-online-hotovo",done=[];
+try{var d=JSON.parse(localStorage.getItem(K));if(Array.isArray(d))done=d}catch(e){}
+function scale(el,name,labels){var h="";for(var i=0;i<5;i++)h+='<label><input type="radio" name="'+name+'" value="'+(i+1)+'"><span class="n">'+(i+1)+'</span><span>'+labels[i]+'</span></label>';el.innerHTML=h}
+scale($("q-zab"),"zabavnost",LZ);scale($("q-tez"),"tezkost",LT);
+function fillSelect(){var s=$("sifra"),cur=s.value;s.innerHTML='<option value="">Vyberte šifru</option>';
+ SIFRY.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n+(done.indexOf(n)>=0?" (už odesláno)":"");s.appendChild(o)});s.value=cur;
+ $("done").textContent=done.length?"Už jste odpověděli u: "+done.join(", ")+".":""}
+fillSelect();
+if(!ENDPOINT)$("demo").hidden=false;
+function radio(name){var r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:""}
+function show(id,on){$(id).hidden=!on}
+function msg(cls,text){var m=$("msg");m.innerHTML="";var d=document.createElement("div");d.className="msg "+cls;d.textContent=text;m.appendChild(d)}
+$("f").addEventListener("submit",function(ev){ev.preventDefault();
+ var f=ev.target,data={sifra:$("sifra").value,vyreseno:radio("vyreseno"),cas_min:$("cas").value.trim(),reseni:$("reseni").value.trim(),zabavnost:radio("zabavnost"),tezkost:radio("tezkost"),tip:radio("tip"),komentar:$("kom").value.trim(),web:f.web.value,zdroj:"web"};
+ var ok=true;
+ [["e-sifra",data.sifra],["e-zab",data.zabavnost],["e-tez",data.tezkost],["e-tip",data.tip]].forEach(function(p){show(p[0],!p[1]);if(!p[1])ok=false});
+ if(!ok){msg("err","Vyplňte prosím označená pole.");return}
+ var btn=$("go");btn.disabled=true;$("msg").innerHTML="";
+ var finish=function(){
+  if(done.indexOf(data.sifra)<0){done.push(data.sifra);try{localStorage.setItem(K,JSON.stringify(done))}catch(e){}}
+  var t="Díky, odpověď je uložená.";
+  if(PO_ODESLANI==="autor"&&AUTORI[data.sifra])t+=" Autor šifry „"+data.sifra+"“: "+AUTORI[data.sifra]+".";
+  if(!ENDPOINT)t="Testovací režim: formulář je vyplněný správně, ale nic se neodeslalo.";
+  msg("ok",t);
+  var keep=$("sifra").value;f.reset();fillSelect();$("sifra").value="";btn.disabled=false};
+ if(!ENDPOINT){finish();return}
+ fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)}).then(finish,function(){msg("err","Odeslání se nepovedlo. Zkontrolujte připojení a zkuste to znovu.");btn.disabled=false})});
+</script>
+</body>
+</html>
