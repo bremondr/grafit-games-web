@@ -68,7 +68,10 @@ nav.top .in{display:flex;gap:20px;flex-wrap:wrap;padding-block:14px;font-size:15
 nav.top a{color:#C5D0DC;text-decoration:none;font-weight:600}
 nav.top a[aria-current]{color:var(--gold)}
 nav.top a:hover{color:var(--night-fg)}
+:root{--fk-surface:var(--card);--fk-ink:var(--fg);--fk-muted:var(--muted);--fk-rule:var(--line);--fk-accent:var(--btn);--fk-on-accent:var(--btn-fg);--fk-stage:var(--bg);--fk-font:Inter,system-ui,sans-serif;--fk-z:1000}
+button.fb{border:0;cursor:pointer;font:600 15px/1 Inter,system-ui,sans-serif;padding:10px 16px}
 </style>
+<link rel="stylesheet" href="../vendor/feedback-kit/feedback-kit.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 </head>
 <body>
@@ -154,7 +157,7 @@ nav.top a:hover{color:var(--night-fg)}
 <p class="muted" style="margin-top:18px;font-size:15px">Formulář nesbírá jména ani e-maily. Ukládá jen vaše odpovědi a čas odeslání. Použijeme je jako anonymní data k porovnání šifer.</p>
 </section>
 </main>
-<footer><div class="in">Grafický večer šifrovačky, graFIT.games</div></footer>
+<footer><div class="in">Grafický večer šifrovačky, graFIT.games<p style="margin:14px 0 0"><button type="button" class="btn fb" data-feedback>Poslat zpětnou vazbu</button></p></div></footer>
 
 <script>
 /* ---- Nastavení ---- */
@@ -193,5 +196,6 @@ $("f").addEventListener("submit",function(ev){ev.preventDefault();
  if(!ENDPOINT){finish();return}
  fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)}).then(finish,function(){msg("err","Odeslání se nepovedlo. Zkontrolujte připojení a zkuste to znovu.");btn.disabled=false})});
 </script>
+<script type="module" src="../feedback.js"></script>
 </body>
 </html>
