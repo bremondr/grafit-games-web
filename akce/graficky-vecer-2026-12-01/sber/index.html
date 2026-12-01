@@ -37,6 +37,9 @@ textarea{min-height:90px;resize:vertical}
 .scale .n{font-weight:700;width:18px}
 .yn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row2>div{display:flex;flex-direction:column}
+.row2 .hint{display:block}
+.row2 input{margin-top:auto}
 @media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .msg{border-radius:10px;padding:14px 16px;font-size:17px}
