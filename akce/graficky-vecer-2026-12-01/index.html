@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grafický večer šifrovačky</title>
+<style>
+/* Layout: one narrow column: night hero, online cipher hunt as the main call, guest talks, photos, advent calendar. Amber = lidé, blue = AI. */
+:root{--bg:#F4F6F9;--fg:#17202A;--muted:#566677;--card:#FFFFFF;--line:#D5DCE5;--night:#0F1730;--night-fg:#F4F1E8;--gold:#F2C14E;--human:#E8A33B;--human-ink:#2A1B06;--accent:#2D6CDF;--btn:#17202A;--btn-fg:#F4F6F9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111821;--fg:#E8EDF3;--muted:#9AA8B8;--card:#1A2430;--line:#2C3948;--accent:#8DB4FF;--btn:#F2C14E;--btn-fg:#1B1400;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111821;--fg:#E8EDF3;--muted:#9AA8B8;--card:#1A2430;--line:#2C3948;--accent:#8DB4FF;--btn:#F2C14E;--btn-fg:#1B1400;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:18px/1.55 Inter,system-ui,sans-serif;margin:0}
+.in{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.top{background:var(--night);border-bottom:1px solid #26314f;padding-top:env(safe-area-inset-top,0px)}
+nav.top .in{display:flex;gap:20px;flex-wrap:wrap;padding-block:14px;font-size:15px}
+nav.top a{color:#C5D0DC;text-decoration:none;font-weight:600}
+nav.top a[aria-current]{color:var(--gold)}
+nav.top a:hover{color:var(--night-fg)}
+.hero{background:var(--night);color:var(--night-fg);padding-top:44px;padding-bottom:56px}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9FB0C2;margin:0 0 14px}
+h1{font:700 clamp(38px,8vw,64px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 0 18px;text-wrap:balance}
+h1 span{color:var(--gold)}
+.when{font-size:20px;margin:0;color:#D5DEE8}
+.when b{color:var(--night-fg)}
+section.s{padding-block:44px;border-top:1px solid var(--line)}
+section.s:first-of-type{border-top:0}
+h2{font:700 28px/1.15 "Space Grotesk",Inter,sans-serif;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 14px}.muted{color:var(--muted)}
+.btn{display:inline-block;background:var(--btn);color:var(--btn-fg);font-weight:600;text-decoration:none;border-radius:8px;padding:12px 20px}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.cta{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.cta h2{margin-bottom:8px}
+ul.list{list-style:none;padding:0;margin:18px 0;display:flex;flex-direction:column;gap:8px}
+ul.list li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+ul.list .n{flex:1;min-width:0;font-weight:600}
+ul.list .btn{padding:6px 14px;font-size:15px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:18px 0}
+.gallery img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center 35%;border-radius:10px;display:block}
+.sp{position:relative;display:block;cursor:pointer;border-radius:10px;overflow:hidden}
+.sp input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.sp img{filter:blur(30px) saturate(.6);transform:scale(1.15)}
+.sp-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(15,23,48,.55);color:#F4F1E8;font:700 22px/1 "Space Grotesk",Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:12px}
+.sp-cover small{font:400 14px/1.3 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;opacity:.9}
+.sp input:checked~img{filter:none;transform:none}
+.sp input:checked~.sp-cover{display:none}
+.sp input:focus-visible~.sp-cover{outline:3px solid var(--accent);outline-offset:-3px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:28px 18px;color:var(--muted);text-align:center}
+.cal img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0 14px}
+footer{padding-block:32px 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+</head>
+<body>
+<nav class="top"><div class="in">
+<a href="./" aria-current="page">Grafický večer</a>
+
+<a href="#prezentace">Prezentace</a>
+<a href="#fotky">Fotky</a>
+</div></nav>
+
+<header class="hero"><div class="in">
+<p class="eyebrow">graFIT.games</p>
+<h1>Grafický večer <span>šifrovačky</span></h1>
+<p class="when"><b>Úterý 1. prosince 2026</b>, 18:00 až 20:00, místnost 1455</p>
+</div></header>
+
+<main class="in">
+<section class="s">
+<h2>O večeru</h2>
+<p>Luštili jsme šifry a zjišťovali, jak se šifry a šifrovací hry vlastně dělají. Mezi luštěním vystoupili tvůrci šifrovaček: Maruška vyprávěla o Dejvické šifrovačce, Gimli o Hradecké Sově.</p>
+<p class="muted">Šifry napsali lidé i AI a návštěvníci po každé odtrhli lístek, na kterém ji ohodnotili a hádali, kdo za ní stojí.</p>
+</section>
+
+
+
+<section class="s" id="prezentace">
+<h2>Prezentace hostů</h2>
+<ul class="list">
+<li><span class="n">Dejvická šifrovačka a tvorba šifer</span><span class="muted">Maruška</span><a class="btn" href="prezentace/maruska-dejvicka-sifrovacka-a-tvorba-sifer.pdf" target="_blank" rel="noopener">PDF</a></li>
+</ul>
+<p class="muted">Další prezentace přibudou.</p>
+</section>
+
+<section class="s" id="fotky">
+<h2>Fotky z večera</h2>
+<div class="gallery">
+<img src="fotky/foto-01.jpg" alt="Host večera při povídání před promítacím plátnem" width="1600" height="900" loading="lazy">
+<img src="fotky/foto-02.jpg" alt="Hosté večera u počítačů" width="1600" height="900" loading="lazy">
+<img src="fotky/foto-03.jpg" alt="Maruška vypráví o Dejvické šifrovačce, na plátně slide s modrým lvem" width="1600" height="900" loading="lazy">
+<img src="fotky/foto-04.jpg" alt="Luštitelé v učebně během večera" width="1600" height="900" loading="lazy">
+<label class="sp"><input type="checkbox" aria-label="Zobrazit spoiler: fotka ukazuje řešení šifry"><img src="fotky/foto-05.jpg" alt="Spoiler: fotka ukazuje řešení šifry" width="1440" height="2560" loading="lazy"><span class="sp-cover">Spoiler<small>řešení šifry, kliknutím zobrazíte</small></span></label>
+<label class="sp"><input type="checkbox" aria-label="Zobrazit spoiler: fotka ukazuje řešení šifry"><img src="fotky/foto-06.jpg" alt="Spoiler: fotka ukazuje řešení šifry" width="1600" height="900" loading="lazy"><span class="sp-cover">Spoiler<small>řešení šifry, kliknutím zobrazíte</small></span></label>
+<img src="fotky/foto-07.jpg" alt="Host večera představuje prezentaci Lidé, nebo AI?" width="1600" height="900" loading="lazy">
+<img src="fotky/foto-08.jpg" alt="Hosté večera u plátna s adventním kalendářem" width="1600" height="900" loading="lazy">
+<img src="fotky/foto-09.jpg" alt="Luštitelé tleskají na závěr večera" width="1600" height="900" loading="lazy">
+<img src="fotky/foto-10.jpg" alt="Host večera při povídání, na plátně slide Co je šifrovačka?" width="1600" height="1200" loading="lazy">
+<img src="fotky/foto-11.jpg" alt="Maruška vypráví o Dejvické šifrovačce, na plátně slide s modrým lvem" width="1600" height="900" loading="lazy">
+<img src="fotky/foto-12.jpg" alt="Luštitelé v učebně během večera" width="1600" height="900" loading="lazy">
+</div>
+<p class="muted" style="font-size:15px">Fotky, na kterých je vidět řešení některé šifry, jsou zakryté. Klikněte na ně, pokud chcete řešení vidět.</p>
+</section>
+
+<section class="s cal">
+<h2>A co dál?</h2>
+<p>Na konci večera jsme prozradili překvapení: adventní kalendář Grafit.games 2026. Každý den jedna hra a jedno slovo, čtyřiadvacet dní a jedno finále.</p>
+<img src="kalendar.webp" alt="Adventní kalendář Grafit.games 2026, každý den jedna hra a jedno slovo, grafit.games/calendar" width="1200" height="630" loading="lazy">
+<p><a class="btn" href="https://grafit.games/calendar" target="_blank" rel="noopener">grafit.games/calendar</a></p>
+</section>
+</main>
+
+<footer><div class="in">Grafický večer šifrovačky, 1. 12. 2026. Pořádali Ondra, Honza, Maruška a Gimli.</div></footer>
+</body>
+</html>
