@@ -609,6 +609,7 @@ html.touch-controls .game-panel { border-radius: 0; width: var(--game-w, 100%); 
 .touch-pad--over .touch-key--tab { left: var(--edge); bottom: calc(var(--low) + 148px); }
 .touch-pad--over .touch-key--esc { right: var(--edge-r); top: 16px; height: 40px; width: 60px; font-size: 14px; }
 .touch-pad--over .touch-key--r { right: calc(var(--edge-r) + 72px); top: 16px; height: 40px; width: 60px; font-size: 14px; }
+.touch-pad--over .touch-key--q { right: calc(var(--edge-r) + 144px); top: 16px; height: 40px; width: 60px; font-size: 14px; }
 .touch-pad--over .touch-key.is-down { opacity: 0.9; }
 
 .game-loading {

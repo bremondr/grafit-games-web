@@ -11,6 +11,7 @@
     { id: "space", label: "Mezerník", name: "Mezerník", key: " ", code: "Space", keyCode: 32, group: "jump" },
     { id: "tab", label: "Tab", name: "Tabulátor", key: "Tab", code: "Tab", keyCode: 9, group: "small" },
     { id: "r", label: "R", name: "R", key: "r", code: "KeyR", keyCode: 82, group: "small" },
+    { id: "q", label: "Q", name: "Q (automatické přepínání)", key: "q", code: "KeyQ", keyCode: 81, group: "small" },
     { id: "esc", label: "Esc", name: "Escape", key: "Escape", code: "Escape", keyCode: 27, group: "small" },
     // Second copies for the stage: both thumbs get Mezerník and Tab (css shows them only there).
     { id: "space", label: "Mezerník", name: "Mezerník", key: " ", code: "Space", keyCode: 32, group: "jump", copy: true },
