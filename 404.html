@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" href="/assets/postavicka-modra-ikona.png">
+    <title>404 | Grafit.games</title>
+    <style>
+        /* Self-contained on purpose: GitHub Pages serves this file for any missing path (also deep ones, also inside
+           the calendar's game frame), so every URL is absolute and nothing depends on the rest of the site. */
+        :root {
+            color-scheme: dark;
+            --zoom: 4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(#08181f 0%, #0d2630 55%, #164250 100%);
+            color: #f0fbff;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            text-align: center;
+        }
+
+        #snow {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        main {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: clamp(12px, 5vh, 56px) 20px 0;
+        }
+
+        h1 {
+            margin: 0;
+            font: 800 clamp(56px, 22vmin, 160px)/0.9 ui-monospace, Menlo, Consolas, monospace;
+            letter-spacing: 0.04em;
+            color: #a8f0ff;
+            text-shadow: 0 0.04em 0 #154554, 0 0 0.4em rgba(168, 240, 255, 0.35);
+        }
+
+        p {
+            margin: clamp(6px, 2vh, 18px) 0 0;
+            font-size: clamp(14px, 3.4vmin, 22px);
+            line-height: 1.4;
+        }
+
+        p.cs {
+            color: #f0fbff;
+        }
+
+        p.en {
+            color: #9fc9d6;
+            font-size: clamp(12px, 2.8vmin, 18px);
+        }
+
+        a {
+            display: inline-block;
+            margin-top: clamp(8px, 2.5vh, 22px);
+            padding: 0.5em 1.1em;
+            border-radius: 999px;
+            background: #a8f0ff;
+            color: #0d2630;
+            font-weight: 700;
+            font-size: clamp(13px, 3vmin, 18px);
+            text-decoration: none;
+        }
+
+        a:hover,
+        a:focus-visible {
+            background: #fff;
+        }
+
+        /* the ground: a drift of snow */
+        .ground {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: calc(var(--zoom) * 22px);
+            background: linear-gradient(#e9f7ff, #bfdff0);
+            border-top: calc(var(--zoom) * 1px) solid #7fb2cc;
+            z-index: 1;
+        }
+
+        .stage {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: calc(var(--zoom) * 22px - var(--zoom) * 3px);
+            height: 0;
+            z-index: 3;
+        }
+
+        .sprite {
+            position: absolute;
+            bottom: 0;
+            width: calc(var(--zoom) * 12px);
+            height: calc(var(--zoom) * 20px);
+            background-repeat: no-repeat;
+            background-size: calc(var(--zoom) * 12px * 9) 100%;
+            background-position-x: calc(var(--zoom) * 12px * var(--frame, 4) * -1);
+            image-rendering: pixelated;
+            will-change: left;
+        }
+
+        .sprite.left {
+            transform: scaleX(-1);
+        }
+
+        #blue {
+            background-image: url("/assets/postavicka-modra.png");
+        }
+
+        #red {
+            background-image: url("/assets/postavicka-cervena.png");
+        }
+
+        #snowman {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: calc(var(--zoom) * 15px);
+            height: calc(var(--zoom) * 26px);
+            margin-left: calc(var(--zoom) * -7.5px);
+            image-rendering: pixelated;
+        }
+
+        #snowman.pop {
+            transform-origin: 50% 100%;
+            animation: pop 0.45s ease-out;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.75, 0.6);
+            }
+
+            60% {
+                transform: scale(1.08, 1.1);
+            }
+
+            100% {
+                transform: scale(1, 1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="snow" aria-hidden="true"></canvas>
+
+    <main>
+        <h1>404</h1>
+        <p class="cs">Tahle hra tu zatím není. Postavičky ji právě dodělávají.</p>
+        <p class="en">This page isn't here (yet). The little ones are still working on it.</p>
+        <a href="/calendar/">Adventní kalendář / Advent calendar</a>
+    </main>
+
+    <div class="stage" aria-hidden="true">
+        <canvas id="snowman" width="15" height="26"></canvas>
+        <span class="sprite" id="blue"></span>
+        <span class="sprite" id="red"></span>
+    </div>
+    <div class="ground"></div>
+
+    <script>
+        (() => {
+            "use strict";
+            const root = document.documentElement;
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            // Integer zoom of the pixel art, so it stays crisp: 6x on big windows, 2x in a small game frame.
+            let zoom = 4;
+            function fit() {
+                const m = Math.min(innerWidth, innerHeight * 1.35);
+                zoom = m >= 900 ? 6 : m >= 560 ? 4 : m >= 380 ? 3 : 2;
+                root.style.setProperty("--zoom", zoom);
+            }
+
+            // The finished snowman, the same pixels as on the calendar page (postavicky.js).
+            (function drawSnowman() {
+                const W = 15, H = 26;
+                const g = document.getElementById("snowman").getContext("2d");
+                const disc = (cx, cy, r) => {
+                    for (let y = 0; y < H; y++) {
+                        for (let x = 0; x < W; x++) {
+                            const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+                            const d = Math.hypot(dx, dy);
+                            if (d <= r + 1) {
+                                g.fillStyle = d > r ? "#1b2630" : (dx + dy > r * 0.7 ? "#b6d2e6" : "#f4fbff");
+                                g.fillRect(x, y, 1, 1);
+                            }
+                        }
+                    }
+                };
+                disc(7.5, 20.5, 5);
+                disc(7.5, 13.5, 3.8);
+                disc(7.5, 8, 3);
+                g.fillStyle = "#1b2630"; g.fillRect(6, 7, 1, 1); g.fillRect(9, 7, 1, 1);
+                g.fillStyle = "#f08a24"; g.fillRect(8, 8, 3, 1);
+                g.fillStyle = "#e0463c"; g.fillRect(5, 10, 3, 1);
+                g.fillStyle = "#4f8fdc"; g.fillRect(8, 10, 3, 1);
+                g.fillStyle = "#e0463c"; g.fillRect(10, 11, 1, 2);
+                g.fillStyle = "#1b2630"; g.fillRect(5, 4, 6, 1); g.fillRect(6, 1, 4, 3);
+            })();
+
+            // The two characters pace around the snowman: walk cycle = frames 0, 1, 2, standing = 4.
+            const who = [
+                { el: document.getElementById("blue"), x: 0.3, dir: 1, pause: 0, range: [0.16, 0.44], speed: 0.9 },
+                { el: document.getElementById("red"), x: 0.7, dir: -1, pause: 1.2, range: [0.56, 0.84], speed: 0.7 },
+            ];
+
+            function place(c, t) {
+                const w = innerWidth, px = zoom * 12;
+                c.el.style.left = Math.round(c.x * w - px / 2) + "px";
+                c.el.classList.toggle("left", c.dir < 0);
+                if (c.pause > 0) {
+                    c.el.style.setProperty("--frame", 4);
+                } else {
+                    c.el.style.setProperty("--frame", Math.floor(t * 8) % 3);
+                }
+            }
+
+            let last = performance.now();
+            function frame(now) {
+                const dt = Math.min((now - last) / 1000, 0.1);
+                last = now;
+                for (const c of who) {
+                    if (c.pause > 0) {
+                        c.pause -= dt;
+                    } else {
+                        c.x += c.dir * c.speed * dt * (zoom * 12 / innerWidth) * 2.2;
+                        if (c.x <= c.range[0] || c.x >= c.range[1]) {
+                            c.x = Math.min(Math.max(c.x, c.range[0]), c.range[1]);
+                            c.dir = -c.dir;
+                            c.pause = 1 + Math.random() * 2;
+                        }
+                    }
+                    place(c, now / 1000);
+                }
+                requestAnimationFrame(frame);
+            }
+
+            // Falling snow.
+            const cv = document.getElementById("snow");
+            const ctx = cv.getContext("2d");
+            let flakes = [];
+            function sizeSnow() {
+                cv.width = innerWidth;
+                cv.height = innerHeight;
+                const n = Math.round(innerWidth * innerHeight / 9000);
+                flakes = Array.from({ length: n }, () => ({
+                    x: Math.random() * cv.width,
+                    y: Math.random() * cv.height,
+                    r: 1 + Math.random() * 2,
+                    v: 12 + Math.random() * 28,
+                    p: Math.random() * 6.28,
+                }));
+            }
+            function snow(now) {
+                const t = now / 1000;
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                ctx.fillStyle = "rgba(240, 251, 255, 0.85)";
+                for (const f of flakes) {
+                    f.y += f.v / 60;
+                    if (f.y > cv.height) { f.y = -4; f.x = Math.random() * cv.width; }
+                    const x = f.x + Math.sin(t + f.p) * 8;
+                    ctx.fillRect(Math.round(x), Math.round(f.y), Math.ceil(f.r), Math.ceil(f.r));
+                }
+                requestAnimationFrame(snow);
+            }
+
+            function setup() {
+                fit();
+                sizeSnow();
+                for (const c of who) place(c, 0);
+            }
+            addEventListener("resize", setup);
+            setup();
+            if (!reduce) {
+                requestAnimationFrame(frame);
+                requestAnimationFrame(snow);
+            } else {
+                for (const c of who) c.pause = 1e9;
+            }
+        })();
+    </script>
+</body>
+
+</html>
